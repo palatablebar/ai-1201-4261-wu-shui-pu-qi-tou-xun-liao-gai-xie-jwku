@@ -31,6 +31,19 @@ CREATE TABLE IF NOT EXISTS lookups (
     clue TEXT, scope TEXT NOT NULL, search_at INTEGER NOT NULL, count INTEGER NOT NULL,
     experiment TEXT, arm TEXT, outcome_epoch TEXT);
 CREATE INDEX IF NOT EXISTS conversation_latest ON lookups(actor, thread, id DESC);
+CREATE TABLE IF NOT EXISTS exposure_details (
+    lookup INTEGER PRIMARY KEY REFERENCES lookups(id),
+    segment TEXT,
+    shown TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS install_receipts (
+    receipt TEXT PRIMARY KEY,
+    digest TEXT NOT NULL,
+    exposure INTEGER NOT NULL REFERENCES lookups(id),
+    ref TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    recorded_at INTEGER NOT NULL,
+    outcome TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS receipt_exposure ON install_receipts(exposure);
 
 
 
@@ -145,10 +158,50 @@ class RetrofitLedger:
 
 
     @staticmethod
-    def record_lookup(db, demand, revision, clue, results, allocation):
+    def record_lookup(db, demand, revision, clue, results, allocation, shown=()):
         experiment, arm, epoch = allocation or (None, None, None)
         cursor = db.execute('''INSERT INTO lookups(actor, revision, thread, clue, scope, search_at, count,
                                                    experiment, arm, outcome_epoch) VALUES (?,?,?,?,?,?,?,?,?,?)''',
                             (demand.actor, revision, demand.thread, clue if demand.thread else None, demand.scope,
                              demand.at, results, experiment, arm, epoch))
-        return cursor.lastrowid
+        lookup = cursor.lastrowid
+        if experiment is not None:
+            segment = demand.compatibility_specs.get('old_connection')
+            db.execute('INSERT INTO exposure_details VALUES (?,?,?)', (lookup, segment, encode(sorted(shown))))
+        return lookup
+
+    @staticmethod
+    def exposure_allocation(db, exposure):
+        return db.execute('SELECT experiment, arm, outcome_epoch FROM lookups WHERE id=?',
+                          (exposure,)).fetchone()
+
+    @staticmethod
+    def shown_refs(db, exposure):
+        row = db.execute('SELECT shown FROM exposure_details WHERE lookup=?', (exposure,)).fetchone()
+        return set(json.loads(row[0])) if row else set()
+
+    @staticmethod
+    def load_receipt(db, receipt):
+        return db.execute('SELECT * FROM install_receipts WHERE receipt=?', (receipt,)).fetchone()
+
+    @staticmethod
+    def record_receipt(db, receipt, digest, exposure, ref, actor, recorded_at):
+        db.execute('INSERT INTO install_receipts VALUES (?,?,?,?,?,?,?)',
+                   (receipt, digest, exposure, ref, actor, recorded_at, '{}'))
+
+    @staticmethod
+    def store_receipt_outcome(db, receipt, outcome):
+        db.execute('UPDATE install_receipts SET outcome=? WHERE receipt=?', (encode(outcome), receipt))
+
+    @staticmethod
+    def trial_tallies(db, experiment):
+        exposures = [tuple(row) for row in db.execute(
+            '''SELECT l.id, l.arm, d.segment, l.search_at FROM lookups l
+               JOIN exposure_details d ON d.lookup = l.id WHERE l.experiment=?''', (experiment,))]
+        receipts = [tuple(row) for row in db.execute(
+            '''SELECT r.exposure, r.ref, r.recorded_at FROM install_receipts r
+               JOIN lookups l ON l.id = r.exposure WHERE l.experiment=?''', (experiment,))]
+        shown = {row[0]: set(json.loads(row[1])) for row in db.execute(
+            '''SELECT d.lookup, d.shown FROM exposure_details d
+               JOIN lookups l ON l.id = d.lookup WHERE l.experiment=?''', (experiment,))}
+        return exposures, receipts, shown

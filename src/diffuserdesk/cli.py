@@ -14,7 +14,7 @@ from .schema import ContractError
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / 'sample_data' / 'aeration_replacements.json'
 LOOKUP = 'cross-fit'
-EXPERIMENT = False
+EXPERIMENT = True
 
 
 def read_input(path):

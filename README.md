@@ -11,10 +11,13 @@ PYTHONPATH=src python3 -m diffuserdesk demo
 python3 -m unittest -v
 PYTHONPATH=src python3 -m diffuserdesk seed
 PYTHONPATH=src python3 -m diffuserdesk cross-fit sample_data/request.json
+PYTHONPATH=src python3 -m diffuserdesk feedback 回执.json
 PYTHONPATH=src python3 -m diffuserdesk status
 ```
 
-`demo` 在临时库跑完初始发布、增量、降级、回滚和复查。`seed`、`publish`、`cross-fit` 与 `status` 则共享 `--db` 所指的 SQLite 台账，进程重启可继续使用。首次样本发布的预期版本为 0；同一个导入命令可以重复执行。
+`demo` 在临时库跑完初始发布、增量、降级、回滚和复查，并登记一笔装机回执。`seed`、`publish`、`cross-fit`、`feedback` 与 `status` 则共享 `--db` 所指的 SQLite 台账，进程重启可继续使用。首次样本发布的预期版本为 0；同一个导入命令可以重复执行。
+
+试用策略生效时，`cross-fit` 应答的 `context.trial` 给出询单所在试验组；`feedback` 按 `exposure` 登记装机回执，只有实际展示过的料号计入该组成功；评审截止后 `status` 的 `trial` 给出切换或暂缓的决定和依据，晚到回执不改写已截止的判定。
 
 ## 本机 API
 

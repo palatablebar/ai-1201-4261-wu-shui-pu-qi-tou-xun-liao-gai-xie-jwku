@@ -66,18 +66,22 @@ def ordered(scored):
     return tuple(ref for _, ref in sorted(above_zero, key=lambda pair: (-pair[0], pair[1]))[:120])
 
 
-def reciprocal(lanes):
+def reciprocal(lanes, offset=RRF_OFFSET):
     sums = defaultdict(float)
     for weight, ranking in lanes:
         for position, ref in enumerate(dict.fromkeys(ranking), 1):
-            sums[ref] += weight / (RRF_OFFSET + position)
+            sums[ref] += weight / (offset + position)
     return dict(sums)
 
 
 def augment(frame, visible):
     rank_based = tuple(item.ref for item in frame.ordered())
     policy_based = domain_lane(frame, visible)
-    fused = reciprocal(((LEXICAL_WEIGHT, rank_based), (DOMAIN_WEIGHT, policy_based)))
+    fusion = frame.internal.get('fusion') or {}
+    lexical_weight = fusion.get('lexical_weight', LEXICAL_WEIGHT)
+    domain_weight = fusion.get('domain_weight', DOMAIN_WEIGHT)
+    offset = fusion.get('rrf_offset', RRF_OFFSET)
+    fused = reciprocal(((lexical_weight, rank_based), (domain_weight, policy_based)), offset)
     for ref, normal in fused.items():
         previous = frame.compatible_fittings.get(ref)
         listing = visible[ref]
@@ -87,8 +91,10 @@ def augment(frame, visible):
         else:
             compatibility_specs = previous.compatibility_specs
         methods = tuple(method for method, ordering in (('term', rank_based), (DOMAIN_LABEL, policy_based)) if ref in ordering)
-        frame.compatible_fittings[ref] = FittingOption(ref, listing.label, listing.group, compatibility_specs | {'recall': methods}).vote('rank_fusion', normal * RRF_OFFSET)
+        frame.compatible_fittings[ref] = FittingOption(ref, listing.label, listing.group, compatibility_specs | {'recall': methods}).vote('rank_fusion', normal * offset)
     frame.fit_trace['recall'] = {'terms': len(rank_based), DOMAIN_LABEL: len(policy_based)}
+    if fusion:
+        frame.fit_trace['recall']['fusion'] = fusion
 
 
 def check_stocked_units(record, minimum):

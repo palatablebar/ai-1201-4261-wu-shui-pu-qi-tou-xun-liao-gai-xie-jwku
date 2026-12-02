@@ -246,6 +246,23 @@
           "ends": 20000
         }
       ],
+      "recall_trial": [
+        {
+          "ref": "fusion-v2-pilot",
+          "starts": 19900,
+          "review_at": 20100,
+          "ends": 20200,
+          "treatment_share": 0.5,
+          "min_receipts": 1,
+          "min_lift": 0.0,
+          "segment_drop": 0.0,
+          "fusion": {
+            "lexical_weight": 1.0,
+            "domain_weight": 1.4,
+            "rrf_offset": 40
+          }
+        }
+      ],
       "retrofit_shortlist": [
         {
           "ref": "desk-delivery",
@@ -431,6 +448,11 @@
       "required_thread_pitch": 3.0,
       "maximum_loss": 25.0
     }
+  },
+  "feedback": {
+    "receipt": "install-rcpt-1",
+    "ref": "replacement-b",
+    "at": 20002
   },
   "restore": {
     "command": "restore-prior",

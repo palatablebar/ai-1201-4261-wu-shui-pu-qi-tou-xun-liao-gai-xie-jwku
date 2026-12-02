@@ -1,7 +1,13 @@
+import json
+import time
+
 from .journal import RetrofitLedger
 from .schema import ContractError, FlangeInquiry, RetrofitReview, boolean, checksum, encode, instant, integer, key, text
 
 from .flange_lexicon import service as flange_lexicon
+from .recall_trial import service as recall_trial
+from .recall_trial.contracts import InstallReceipt, TrialPolicy
+from .recall_trial.review import determine
 from .diffuser_catalog import service as diffuser_catalog
 from .thread_standards import service as thread_standards
 from .airflow_envelope import service as airflow_envelope
@@ -9,9 +15,9 @@ from .adapter_paths import service as adapter_paths
 from .parts_approval import service as parts_approval
 from .retrofit_shortlist import service as retrofit_shortlist
 
-ORDER = (flange_lexicon, diffuser_catalog, thread_standards, airflow_envelope, adapter_paths, parts_approval, retrofit_shortlist)
+ORDER = (flange_lexicon, recall_trial, diffuser_catalog, thread_standards, airflow_envelope, adapter_paths, parts_approval, retrofit_shortlist)
 OPERATORS = {module.STAGE: module for module in ORDER}
-LEXICON, INVENTORY, *RULES, DELIVERY = ORDER
+LEXICON, TRIAL, INVENTORY, *RULES, DELIVERY = ORDER
 PROTECTED = ('parts_approval',)
 
 
@@ -123,21 +129,68 @@ class DiffuserDesk:
                     frame.indexed = self.journal.find_refs(db, module.STAGE, profile, frame.flange_terms)
                 module.evaluate(frame, rows)
             exposure = self.journal.record_lookup(db, demand, revision, frame.fit_trace.get('remember'),
-                                                  len(frame.retrofit_orders), frame.fit_trace.pop('allocation', None))
+                                                  len(frame.retrofit_orders), frame.fit_trace.pop('allocation', None),
+                                                  shown=[item['ref'] for item in frame.retrofit_orders])
         for private_field in ('remember',):
             frame.fit_trace.pop(private_field, None)
         return {'revision': revision, 'request': exposure, 'profiles': frame.retrofit_profiles, 'result': frame.retrofit_orders,
                 'context': frame.fit_trace, 'reasons': dict(sorted(frame.clearance_issues.items()))}
 
     def feedback(self, raw, actor=None):
-        raise ContractError('unsupported_feedback', 'this workflow does not allocate exposures')
+        receipt = InstallReceipt.parse(raw, actor)
+        envelope = {'receipt': receipt.receipt, 'exposure': receipt.exposure, 'ref': receipt.ref,
+                    'at': receipt.at, 'actor': receipt.actor}
+        digest = checksum(envelope)
+        with self.journal.transaction(change=True) as db:
+            prior = self.journal.load_receipt(db, receipt.receipt)
+            if prior is not None:
+                if prior['digest'] != digest:
+                    raise ContractError('feedback_conflict', receipt.receipt)
+                return json.loads(prior['outcome']) | {'replayed': True}
+            allocation = self.journal.exposure_allocation(db, receipt.exposure)
+            if allocation is None:
+                raise ContractError('unknown_exposure', str(receipt.exposure))
+            if allocation['experiment'] is None:
+                raise ContractError('exposure_not_allocated', str(receipt.exposure))
+            policy = self.trial_policy(db, allocation['experiment'])
+            counted, reason = True, None
+            if receipt.ref not in self.journal.shown_refs(db, receipt.exposure):
+                counted, reason = False, 'ref_not_shown'
+            elif policy is None or receipt.at > policy.review_at:
+                counted, reason = False, 'review_closed'
+            outcome = {'receipt': receipt.receipt, 'exposure': receipt.exposure,
+                       'experiment': allocation['experiment'], 'arm': allocation['arm'],
+                       'epoch': allocation['outcome_epoch'], 'counted': counted, 'reason': reason,
+                       'replayed': False}
+            self.journal.record_receipt(db, receipt.receipt, digest, receipt.exposure, receipt.ref,
+                                        receipt.actor, receipt.at)
+            if policy is not None:
+                outcome['trial'] = self.trial_summary(db, policy, receipt.at)
+            self.journal.store_receipt_outcome(db, receipt.receipt, outcome)
+            return outcome
+
+    def trial_policy(self, db, experiment):
+        revision = self.journal.head(db)
+        rows = self.journal.read_profiles(db, revision).get(recall_trial.STAGE, (0, '', []))[2]
+        matching = [policy for policy in (TrialPolicy.parse(row) for row in rows) if policy.ref == experiment]
+        return max(matching, key=lambda policy: policy.review_at, default=None)
+
+    def trial_summary(self, db, policy, now):
+        exposures, receipts, shown = self.journal.trial_tallies(db, policy.ref)
+        return determine(policy, exposures, receipts, shown, now)
 
     def status(self):
         with self.journal.transaction() as db:
             parent = self.journal.head(db)
             current = self.journal.read_profiles(db, parent)
             history = [dict(row) for row in db.execute('SELECT * FROM releases ORDER BY revision DESC LIMIT 15')]
-            return {'revision': parent, 'history': history,
-                    'withdrawn': sorted(self.journal.withdrawal_refs(db)),
-                    'profiles': {stage: {'version': ver, 'rows': len(rows), 'digest': digest[:16]}
-                                 for stage, (ver, digest, rows) in current.items()}}
+            summary = {'revision': parent, 'history': history,
+                       'withdrawn': sorted(self.journal.withdrawal_refs(db)),
+                       'profiles': {stage: {'version': ver, 'rows': len(rows), 'digest': digest[:16]}
+                                    for stage, (ver, digest, rows) in current.items()}}
+            rows = current.get(recall_trial.STAGE, (0, '', []))[2]
+            if rows:
+                policies = [TrialPolicy.parse(row) for row in rows]
+                summary['trial'] = self.trial_summary(db, max(policies, key=lambda policy: policy.review_at),
+                                                      int(time.time()))
+            return summary
