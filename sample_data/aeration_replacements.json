@@ -1,0 +1,456 @@
+{
+  "seed": {
+    "command": "load-baseline",
+    "expected": 0,
+    "reason": "导入当前在用台账",
+    "operations": {
+      "flange_lexicon": [
+        {
+          "ref": "desk-phrase",
+          "form": "dn80",
+          "expansions": [
+            "法兰接口"
+          ],
+          "scope": "desk",
+          "priority": 4,
+          "starts": 19700
+        },
+        {
+          "ref": "regional-phrase",
+          "form": "曝气头",
+          "expansions": [
+            "aeration"
+          ],
+          "scope": "global",
+          "starts": 19720
+        }
+      ],
+      "diffuser_catalog": [
+        {
+          "ref": "replacement-a",
+          "label": "东线仓 4 寸曝气器",
+          "group": "north",
+          "field": "曝气器 法兰接口。ＤＮ８０ 曝气头 BSPP 8 Nm³/h。",
+          "keywords": [
+            "曝气器",
+            "法兰接口",
+            "aeration"
+          ],
+          "location_code": "focus-a",
+          "starts": 19700,
+          "ends": 20240,
+          "quality": 0.86,
+          "threads": [
+            "bspp"
+          ],
+          "max_airflow": 14.4,
+          "connection": "threaded-a",
+          "stocked_units": 3.0,
+          "flange_pitch": 16.0,
+          "lead_hours": 24.0,
+          "thread_pitch": 3.0,
+          "thread_depth": 8.0,
+          "face_runout": 1.0,
+          "seal_width": 4.0,
+          "rated_flow": 9.0,
+          "pressure_loss": 25.0,
+          "bubble_span": 2.0,
+          "supply_leak": 2.0,
+          "connector_offset": 12.0,
+          "torque_headroom": 45.0,
+          "sealing_grade": 4.0,
+          "fitting_legs": 2.0,
+          "inspection_gap": 12.0,
+          "trace_depth": 2.0,
+          "approval_horizon": 24.0,
+          "spare_coverage": 3.0
+        },
+        {
+          "ref": "replacement-b",
+          "label": "管廊库存法兰曝气器",
+          "group": "south",
+          "field": "法兰接口 aeration。工作登记更新后生效。",
+          "keywords": [
+            "曝气器",
+            "法兰接口"
+          ],
+          "location_code": "focus-b",
+          "starts": 19700,
+          "ends": null,
+          "quality": 0.76,
+          "threads": [
+            "bspp"
+          ],
+          "max_airflow": 16,
+          "connection": "flanged-b",
+          "stocked_units": 4.0,
+          "flange_pitch": 15.0,
+          "lead_hours": 16.5,
+          "thread_pitch": 2.75,
+          "thread_depth": 9.25,
+          "face_runout": 0.75,
+          "seal_width": 3.7,
+          "rated_flow": 10.0,
+          "pressure_loss": 21.5,
+          "bubble_span": 1.625,
+          "supply_leak": 1.725,
+          "connector_offset": 10.0,
+          "torque_headroom": 50.0,
+          "sealing_grade": 5.0,
+          "fitting_legs": 2.0,
+          "inspection_gap": 10.0,
+          "trace_depth": 2.0,
+          "approval_horizon": 27.0,
+          "spare_coverage": 4.0
+        },
+        {
+          "ref": "replacement-c",
+          "label": "修理间分体曝气器",
+          "group": "north",
+          "field": "曝气器 法兰接口。ＤＮ８０ 曝气头 BSPP 8 Nm³/h。",
+          "keywords": [
+            "曝气器",
+            "法兰接口"
+          ],
+          "location_code": "focus-a",
+          "starts": 19700,
+          "ends": null,
+          "quality": 0.59,
+          "threads": [
+            "other"
+          ],
+          "max_airflow": 10.56,
+          "connection": "flanged-b-branch",
+          "stocked_units": 2.0,
+          "flange_pitch": 17.0,
+          "lead_hours": 31.5,
+          "thread_pitch": 3.25,
+          "thread_depth": 6.75,
+          "face_runout": 1.25,
+          "seal_width": 4.3,
+          "rated_flow": 8.0,
+          "pressure_loss": 28.5,
+          "bubble_span": 2.375,
+          "supply_leak": 2.275,
+          "connector_offset": 14.0,
+          "torque_headroom": 40.0,
+          "sealing_grade": 3.0,
+          "fitting_legs": 2.0,
+          "inspection_gap": 14.0,
+          "trace_depth": 2.0,
+          "approval_horizon": 21.0,
+          "spare_coverage": 2.0
+        },
+        {
+          "ref": "replacement-d",
+          "label": "退役池曝气器",
+          "group": "south",
+          "field": "法兰接口 aeration。工作登记更新后生效。",
+          "keywords": [
+            "曝气器",
+            "法兰接口"
+          ],
+          "location_code": "focus-a",
+          "starts": 20080,
+          "ends": null,
+          "quality": 0.82,
+          "threads": [
+            "bspp"
+          ],
+          "max_airflow": 10.56,
+          "connection": "flanged-b-retired",
+          "stocked_units": 6.0,
+          "flange_pitch": 24.0,
+          "lead_hours": 46.5,
+          "thread_pitch": 5.0,
+          "thread_depth": 11.75,
+          "face_runout": 1.75,
+          "seal_width": 6.4,
+          "rated_flow": 12.0,
+          "pressure_loss": 35.5,
+          "bubble_span": 5.0,
+          "supply_leak": 2.825,
+          "connector_offset": 18.0,
+          "torque_headroom": 60.0,
+          "sealing_grade": 6.0,
+          "fitting_legs": 4.0,
+          "inspection_gap": 20.0,
+          "trace_depth": 4.0,
+          "approval_horizon": 33.0,
+          "spare_coverage": 4.0
+        }
+      ],
+      "thread_standards": [
+        {
+          "ref": "desk-policy",
+          "starts": 19100,
+          "weight": 0.55,
+          "offers": [
+            "dn80",
+            "bspp"
+          ],
+          "requires": [
+            "bspp"
+          ],
+          "unknown": false
+        }
+      ],
+      "airflow_envelope": [
+        {
+          "ref": "desk-policy",
+          "starts": 19100,
+          "weight": 0.55,
+          "low": 2,
+          "high": 16,
+          "margin": 0.15
+        }
+      ],
+      "adapter_paths": [
+        {
+          "ref": "desk-policy",
+          "starts": 19100,
+          "weight": 0.55,
+          "origin": "threaded-a",
+          "target": "flanged-b",
+          "cost": 2,
+          "cap": 4
+        },
+        {
+          "ref": "branch-via",
+          "starts": 19100,
+          "weight": 0.55,
+          "origin": "flanged-b",
+          "target": "flanged-b-branch",
+          "cost": 1,
+          "cap": 4
+        },
+        {
+          "ref": "obsolete-turn",
+          "starts": 19100,
+          "weight": 0.55,
+          "origin": "threaded-a",
+          "target": "flanged-b-retired",
+          "cost": 1,
+          "cap": 4,
+          "ends": 20000
+        }
+      ],
+      "parts_approval": [
+        {
+          "ref": "desk-policy",
+          "starts": 19100,
+          "weight": 0.55,
+          "target": "replacement-a",
+          "mode": "deny",
+          "why": "batch_hold",
+          "ends": 20000
+        }
+      ],
+      "retrofit_shortlist": [
+        {
+          "ref": "desk-delivery",
+          "group_cap": 2,
+          "min_score": 0,
+          "starts": 19880
+        }
+      ]
+    }
+  },
+  "demand": {
+    "query": "ＤＮ８０ 曝气头 BSPP 8 Nm³/h",
+    "at": 20000,
+    "actor": "operator",
+    "scope": "desk",
+    "limit": 5,
+    "facts": {
+      "airflow": 8,
+      "thread": "bspp",
+      "old_connection": "threaded-a",
+      "necessary_units": 3.0,
+      "required_thread_pitch": 3.0,
+      "maximum_loss": 25.0
+    }
+  },
+  "change": {
+    "command": "revise-operation",
+    "expected": 1,
+    "reason": "轮换法兰词条并撤回压力等级存疑的现售批次",
+    "operations": {
+      "flange_lexicon": [
+        {
+          "ref": "desk-phrase",
+          "form": "dn80",
+          "expansions": [
+            "法兰接口",
+            "aeration"
+          ],
+          "scope": "desk",
+          "priority": 4,
+          "starts": 19700
+        }
+      ],
+      "diffuser_catalog": [
+        {
+          "ref": "replacement-b",
+          "label": "管廊库存法兰曝气器",
+          "group": "south",
+          "field": "法兰接口 aeration。工作登记更新后生效。",
+          "keywords": [
+            "曝气器",
+            "法兰接口"
+          ],
+          "location_code": "focus-b",
+          "starts": 19700,
+          "ends": null,
+          "quality": 0.94,
+          "threads": [
+            "bspp"
+          ],
+          "max_airflow": 16,
+          "connection": "flanged-b",
+          "flange_pitch": 15.0,
+          "lead_hours": 16.5,
+          "thread_depth": 9.25,
+          "face_runout": 0.75,
+          "seal_width": 3.7,
+          "pressure_loss": 21.5,
+          "bubble_span": 1.625,
+          "supply_leak": 1.725,
+          "connector_offset": 10.0,
+          "torque_headroom": 50.0,
+          "sealing_grade": 5.0,
+          "fitting_legs": 2.0,
+          "inspection_gap": 10.0,
+          "trace_depth": 2.0,
+          "approval_horizon": 27.0,
+          "spare_coverage": 4.0,
+          "warehouse_certificate": {
+            "pressure_lock": "DFF-edition-b",
+            "signed_at": 19998,
+            "observations": {
+              "DFF:stocked-units": {
+                "unit": "件",
+                "quantity": 4.0
+              },
+              "DFF:thread-pitch": {
+                "unit": "cm",
+                "quantity": 0.275
+              },
+              "DFF:rated-flow": {
+                "unit": "Nl/h",
+                "quantity": 10000.0
+              }
+            }
+          }
+        },
+        {
+          "ref": "broken-inbound",
+          "label": "验收夹页",
+          "group": "north",
+          "starts": 20005,
+          "ends": 19995
+        },
+        {
+          "ref": "foreign-measurement",
+          "label": "管廊库存法兰曝气器",
+          "group": "south",
+          "field": "法兰接口 aeration。工作登记更新后生效。",
+          "keywords": [
+            "曝气器",
+            "法兰接口"
+          ],
+          "location_code": "focus-b",
+          "starts": 19700,
+          "ends": null,
+          "quality": 0.94,
+          "threads": [
+            "bspp"
+          ],
+          "max_airflow": 16,
+          "connection": "flanged-b",
+          "flange_pitch": 15.0,
+          "lead_hours": 16.5,
+          "thread_depth": 9.25,
+          "face_runout": 0.75,
+          "seal_width": 3.7,
+          "pressure_loss": 21.5,
+          "bubble_span": 1.625,
+          "supply_leak": 1.725,
+          "connector_offset": 10.0,
+          "torque_headroom": 50.0,
+          "sealing_grade": 5.0,
+          "fitting_legs": 2.0,
+          "inspection_gap": 10.0,
+          "trace_depth": 2.0,
+          "approval_horizon": 27.0,
+          "spare_coverage": 4.0,
+          "warehouse_certificate": {
+            "pressure_lock": "DFF-edition-b",
+            "signed_at": 19998,
+            "observations": {
+              "DFF:stocked-units": {
+                "unit": "unknown-scale-DFF",
+                "quantity": 1
+              },
+              "DFF:thread-pitch": {
+                "unit": "cm",
+                "quantity": 0.275
+              },
+              "DFF:rated-flow": {
+                "unit": "Nl/h",
+                "quantity": 10000.0
+              }
+            }
+          }
+        }
+      ],
+      "retrofit_shortlist": [
+        {
+          "ref": "desk-delivery",
+          "group_cap": 1,
+          "min_score": 0,
+          "starts": 19880
+        }
+      ]
+    },
+    "withdrawals": {
+      "replacement-a": true
+    }
+  },
+  "degraded": {
+    "query": "ＤＮ８０ 曝气头 BSPP 8 Nm³/h",
+    "at": 20001,
+    "actor": "operator",
+    "scope": "desk",
+    "limit": 5,
+    "facts": {
+      "airflow": 8,
+      "thread": "bspp",
+      "old_connection": "threaded-a",
+      "necessary_units": 3.0,
+      "required_thread_pitch": 3.0,
+      "maximum_loss": 25.0
+    }
+  },
+  "restore": {
+    "command": "restore-prior",
+    "expected": 2,
+    "reason": "恢复上次经核验的发布",
+    "restore": 1
+  },
+  "recheck": {
+    "query": "ＤＮ８０ 曝气头 BSPP 8 Nm³/h",
+    "at": 20005,
+    "actor": "operator",
+    "scope": "desk",
+    "limit": 5,
+    "facts": {
+      "airflow": 8,
+      "thread": "bspp",
+      "old_connection": "threaded-a",
+      "necessary_units": 3.0,
+      "required_thread_pitch": 3.0,
+      "maximum_loss": 25.0
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "query": "ＤＮ８０ 曝气头 BSPP 8 Nm³/h",
+  "at": 20000,
+  "actor": "operator",
+  "scope": "desk",
+  "limit": 5,
+  "facts": {
+    "airflow": 8,
+    "thread": "bspp",
+    "old_connection": "threaded-a",
+    "necessary_units": 3.0,
+    "required_thread_pitch": 3.0,
+    "maximum_loss": 25.0
+  }
+}
